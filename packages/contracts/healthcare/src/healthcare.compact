@@ -1,0 +1,59 @@
+/**
+ * @file Simple Healthcare Privacy Contract
+ * @description Simplified healthcare document management on Midnight blockchain
+ */
+
+pragma language_version >= 0.16.0;
+
+import CompactStandardLibrary;
+
+// Simple document structure
+export struct HealthDocument {
+  documentHash: Field,
+  patient: ZswapCoinPublicKey,
+  issuer: ZswapCoinPublicKey,
+  timestamp: Uint<64>,
+  isActive: Boolean
+}
+
+// Document ledger
+export ledger documents: Map<Uint<64>, HealthDocument>;
+export ledger documentCounter: Counter;
+
+witness getCurrentTimestamp(): Uint<64>;
+
+// Create a new medical document
+export circuit createDocument(
+  documentHash: Field,
+  patient: ZswapCoinPublicKey
+): [] {
+  const issuer = ownPublicKey();
+  const timestamp = getCurrentTimestamp();
+  const documentId = (documentCounter.read() + 1) as Uint<64>;
+  
+  const document = HealthDocument {
+    documentHash: documentHash,
+    patient: patient,
+    issuer: issuer,
+    timestamp: timestamp,
+    isActive: true
+  };
+  
+  documents.insert(disclose(documentId), disclose(document));
+  documentCounter.increment(1);
+}
+
+// Get a document
+export circuit getDocument(documentId: Uint<64>): HealthDocument {
+  return documents.lookup(disclose(documentId));
+}
+
+// Get document count
+export circuit getDocumentCount(): Uint<64> {
+  return documentCounter;
+}
+
+// Constructor to initialize the contract
+constructor() {
+  documentCounter.increment(0);
+}

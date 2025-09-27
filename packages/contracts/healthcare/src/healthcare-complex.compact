@@ -1,0 +1,320 @@
+/**
+ * @file Healthcare Privacy Contract - Secure Medical Document Sharing
+ * @description Privacy-first healthcare document management on Midnight blockchain
+ * @author Healthcare Privacy Team
+ * @license GPL-3.0
+ */
+
+pragma language_version >= 0.16.0;
+
+import CompactStandardLibrary;
+
+// =====================
+// Healthcare Data Structures
+// =====================
+
+// Types of medical documents
+export enum DocumentType {
+  LabReport,
+  XRay,
+  Prescription,
+  Diagnosis,
+  TreatmentPlan,
+  VaccinationRecord,
+  AllergyInfo,
+  EmergencyContact,
+  InsuranceInfo,
+  MedicalHistory
+}
+
+// Access levels for document sharing
+export enum AccessLevel {
+  Read,
+  ReadWrite,
+  Emergency,
+  Audit
+}
+
+// User roles in the healthcare system
+export enum UserRole {
+  Patient,
+  Doctor,
+  Nurse,
+  Hospital,
+  Specialist,
+  EmergencyResponder,
+  Auditor
+}
+
+// Core medical document structure
+export struct MedicalDocument {
+  documentHash: Field,
+  documentType: DocumentType,
+  patient: ZswapCoinPublicKey,
+  issuer: ZswapCoinPublicKey,
+  timestamp: Uint<64>,
+  lastModified: Uint<64>,
+  isActive: Boolean,
+  emergencyAccess: Boolean,
+  confidentialityLevel: Uint<8>
+}
+
+// Access permission structure
+export struct AccessPermission {
+  documentId: Uint<64>,
+  grantedTo: ZswapCoinPublicKey,
+  grantedBy: ZswapCoinPublicKey,
+  accessLevel: AccessLevel,
+  grantedAt: Uint<64>,
+  expirationTime: Uint<64>,
+  isActive: Boolean,
+  purpose: Field
+}
+
+// Audit log entry
+export struct AuditLogEntry {
+  documentId: Uint<64>,
+  accessor: ZswapCoinPublicKey,
+  accessType: AccessLevel,
+  timestamp: Uint<64>,
+  success: Boolean,
+  ipfsHash: Field
+}
+
+// User profile
+export struct UserProfile {
+  publicKey: ZswapCoinPublicKey,
+  role: UserRole,
+  licenseNumber: Field,
+  institution: Field,
+  isVerified: Boolean,
+  registrationDate: Uint<64>
+}
+
+// =====================
+// Contract State (Ledgers)
+// =====================
+
+export ledger documents: Map<Uint<64>, MedicalDocument>;
+export ledger accessPermissions: Map<Field, AccessPermission>;
+export ledger auditLog: Map<Uint<64>, AuditLogEntry>;
+export ledger userProfiles: Map<ZswapCoinPublicKey, UserProfile>;
+export ledger documentCounter: Counter;
+export ledger auditCounter: Counter;
+
+// =====================
+// Helper Functions
+// =====================
+
+circuit createPermissionKey(documentId: Uint<64>, userKey: ZswapCoinPublicKey): Field {
+  return hash(documentId, userKey);
+}
+
+witness getCurrentTimestamp(): Uint<64>;
+
+// =====================
+// Core Healthcare Circuits
+// =====================
+
+export circuit registerUser(
+  role: UserRole,
+  licenseNumber: Field,
+  institution: Field
+): Void {
+  const sender = ownPublicKey();
+  const timestamp = getCurrentTimestamp();
+  
+  const profile = UserProfile {
+    publicKey: sender,
+    role: role,
+    licenseNumber: licenseNumber,
+    institution: institution,
+    isVerified: false,
+    registrationDate: timestamp
+  };
+  
+  userProfiles.insert(disclose(sender), disclose(profile));
+}
+
+export circuit verifyUser(userToVerify: ZswapCoinPublicKey): Void {
+  const adminKey = ownPublicKey();
+  
+  const adminProfile = userProfiles.lookup(disclose(adminKey));
+  assert(adminProfile.role == UserRole.Hospital || adminProfile.role == UserRole.Auditor);
+  
+  const oldProfile = userProfiles.lookup(disclose(userToVerify));
+  const newProfile = UserProfile {
+    publicKey: oldProfile.publicKey,
+    role: oldProfile.role,
+    licenseNumber: oldProfile.licenseNumber,
+    institution: oldProfile.institution,
+    isVerified: true,
+    registrationDate: oldProfile.registrationDate
+  };
+  userProfiles.insert(disclose(userToVerify), disclose(newProfile));
+}
+
+export circuit createDocument(
+  documentHash: Field,
+  documentType: DocumentType,
+  patient: ZswapCoinPublicKey,
+  emergencyAccess: Boolean,
+  confidentialityLevel: Uint<8>
+): Uint<64> {
+  let issuerKey = query userKey();
+  let timestamp = getCurrentTimestamp();
+  
+  let issuerProfile = userProfiles[issuerKey];
+  assert(issuerProfile.isVerified);
+  assert(issuerProfile.role == UserRole.Doctor || 
+         issuerProfile.role == UserRole.Nurse || 
+         issuerProfile.role == UserRole.Hospital ||
+         issuerProfile.role == UserRole.Specialist);
+  
+  let documentId = documentCounter.next();
+  
+  let document = MedicalDocument {
+    documentHash: documentHash,
+    documentType: documentType,
+    patient: patient,
+    issuer: issuerKey,
+    timestamp: timestamp,
+    lastModified: timestamp,
+    isActive: true,
+    emergencyAccess: emergencyAccess,
+    confidentialityLevel: confidentialityLevel
+  };
+  
+  documents[documentId] = document;
+  
+  let auditId = auditCounter.next();
+  let auditEntry = AuditLogEntry {
+    documentId: documentId,
+    accessor: issuerKey,
+    accessType: AccessLevel.ReadWrite,
+    timestamp: timestamp,
+    success: true,
+    ipfsHash: hash(documentHash, timestamp)
+  };
+  auditLog[auditId] = auditEntry;
+  
+  return documentId;
+}
+
+export circuit grantAccess(
+  documentId: Uint<64>,
+  grantTo: ZswapCoinPublicKey,
+  accessLevel: AccessLevel,
+  expirationTime: Uint<64>,
+  purpose: Field
+): Void {
+  let patientKey = query userKey();
+  let timestamp = getCurrentTimestamp();
+  
+  let document = documents[documentId];
+  
+  assert(disclose(patientKey) == disclose(document.patient));
+  
+  let granteeProfile = userProfiles[grantTo];
+  assert(granteeProfile.isVerified);
+  
+  let permissionKey = createPermissionKey(documentId, grantTo);
+  
+  let permission = AccessPermission {
+    documentId: documentId,
+    grantedTo: grantTo,
+    grantedBy: patientKey,
+    accessLevel: accessLevel,
+    grantedAt: timestamp,
+    expirationTime: expirationTime,
+    isActive: true,
+    purpose: purpose
+  };
+  
+  accessPermissions[permissionKey] = permission;
+}
+
+export circuit revokeAccess(
+  documentId: Uint<64>,
+  revokeFrom: ZswapCoinPublicKey
+): Void {
+  let patientKey = query userKey();
+  
+  let document = documents[documentId];
+  
+  assert(disclose(patientKey) == disclose(document.patient));
+  
+  let permissionKey = createPermissionKey(documentId, revokeFrom);
+  let permission = accessPermissions[permissionKey];
+  permission.isActive = false;
+  accessPermissions[permissionKey] = permission;
+}
+
+export circuit accessDocument(documentId: Uint<64>): MedicalDocument {
+  let userKey = ownPublicKey();
+  let timestamp = getCurrentTimestamp();
+  
+  let document = documents[documentId];
+  let hasAccess = checkAccess(documentId, userKey);
+  
+  assert(hasAccess);
+  
+  let auditId = auditCounter.next();
+  let auditEntry = AuditLogEntry {
+    documentId: documentId,
+    accessor: userKey,
+    accessType: AccessLevel.Read,
+    timestamp: timestamp,
+    success: true,
+    ipfsHash: hash(documentId, userKey, timestamp)
+  };
+  auditLog[auditId] = auditEntry;
+  
+  return document;
+}
+
+circuit checkAccess(documentId: Uint<64>, userKey: ZswapCoinPublicKey): Boolean {
+  let document = documents[documentId];
+  let timestamp = getCurrentTimestamp();
+  
+  if (disclose(userKey) == disclose(document.patient)) {
+    return true;
+  }
+  
+  if (disclose(userKey) == disclose(document.issuer)) {
+    return true;
+  }
+  
+  let permissionKey = createPermissionKey(documentId, userKey);
+  let permission = accessPermissions[permissionKey];
+  
+  if (permission.isActive && 
+      (permission.expirationTime == 0u64 || permission.expirationTime > timestamp)) {
+    return true;
+  }
+  
+  if (document.emergencyAccess) {
+    let userProfile = userProfiles[userKey];
+    if (userProfile.role == UserRole.EmergencyResponder) {
+      return true;
+    }
+  }
+  
+  return false;
+}
+
+// =====================
+// Query Circuits
+// =====================
+
+export query circuit getDocument(documentId: Uint<64>): MedicalDocument {
+  return documents[documentId];
+}
+
+export query circuit getDocumentCount(): Uint<64> {
+  return documentCounter.value();
+}
+
+export query circuit hasAccess(documentId: Uint<64>, userKey: ZswapCoinPublicKey): Boolean {
+  return disclose(checkAccess(documentId, userKey));
+}

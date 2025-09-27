@@ -1,0 +1,76 @@
+{
+  "hash": "39188fd3",
+  "configHash": "2be2cad0",
+  "lockfileHash": "4cec8d88",
+  "browserHash": "d009dff9",
+  "optimized": {
+    "react": {
+      "src": "../../../../node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "d92f77c5",
+      "needsInterop": true
+    },
+    "react-dom": {
+      "src": "../../../../node_modules/react-dom/index.js",
+      "file": "react-dom.js",
+      "fileHash": "12d76421",
+      "needsInterop": true
+    },
+    "react/jsx-dev-runtime": {
+      "src": "../../../../node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "5afa13a7",
+      "needsInterop": true
+    },
+    "react/jsx-runtime": {
+      "src": "../../../../node_modules/react/jsx-runtime.js",
+      "file": "react_jsx-runtime.js",
+      "fileHash": "38524b17",
+      "needsInterop": true
+    },
+    "react-dom/client": {
+      "src": "../../../../node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "073d9bd7",
+      "needsInterop": true
+    },
+    "@mui/material": {
+      "src": "../../../../node_modules/@mui/material/esm/index.js",
+      "file": "@mui_material.js",
+      "fileHash": "c7a39b1d",
+      "needsInterop": false
+    },
+    "@mui/material/styles": {
+      "src": "../../../../node_modules/@mui/material/esm/styles/index.js",
+      "file": "@mui_material_styles.js",
+      "fileHash": "a57e4f42",
+      "needsInterop": false
+    },
+    "@mui/icons-material": {
+      "src": "../../../../node_modules/@mui/icons-material/esm/index.js",
+      "file": "@mui_icons-material.js",
+      "fileHash": "d91c804c",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-MVG7BRHH": {
+      "file": "chunk-MVG7BRHH.js"
+    },
+    "chunk-VSLPGXBF": {
+      "file": "chunk-VSLPGXBF.js"
+    },
+    "chunk-GFS676KQ": {
+      "file": "chunk-GFS676KQ.js"
+    },
+    "chunk-TFKWMGVV": {
+      "file": "chunk-TFKWMGVV.js"
+    },
+    "chunk-WAFDY6FK": {
+      "file": "chunk-WAFDY6FK.js"
+    },
+    "chunk-IM3JSTX2": {
+      "file": "chunk-IM3JSTX2.js"
+    }
+  }
+}

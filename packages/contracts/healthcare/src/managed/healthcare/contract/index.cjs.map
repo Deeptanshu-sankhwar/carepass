@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.cjs",
+  "sourceRoot": "../../../../",
+  "sources": ["src/healthcare.compact", "compiler/standard-library.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAwDA;;;;;;;;;;;;;MA/BA,AAAA,cAkBC;;;;;cAjBC,cAAmB;cACnB,SAA2B;;;;;;;;;;;;;;;;;;;;;;;;;yCAD3B,cAAmB,+BACnB,SAA2B;;;;;;;;;gDAD3B,cAAmB;gDACnB,SAA2B;;;OAgB5B;MAGD,AAAA,WAEC;;;;;cAF0B,YAAoB;;;;;;;;;;;;;;;;;;yCAApB,YAAoB;;;;;;;;;6CAApB,YAAoB;;;OAE9C;MAGD,AAAA,gBAEC;;;;;;;;;;;;;;;;;;;;;;OAAA;;;;;;;GAKA;EAFD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IArCA;;;;;;;;;;uDAAuD;IACvD;;;;;;;;;uDAAuC;UAqCrC,KAAe;IAAf;;;;;;;;;;2EAAA,KAAe;;;;sDAAA;;;;;;;GAChB;EC8ED,AAAA;;;;;;;;EDlHA,AAAA,sBAAwC;;0DAAxC,mBAAwC;;;;;;;;;;;;;;GAAA;EAGxC,AAAA,iBAkBC,4BAjBC,cAAmB,EACnB,SAA2B;UAErB,QAAuB;UACvB,WAAiC;UACjC,YAAqD;;;;;oDAAvC;;;;;;;;;;;uGAAe;;;UAE7B,UAML,mBALe,cAAY;kCACjB,SAAO;iCACR,QAAM;oCACH,WAAS;;IAItB;;;;;;;;;;yGAA0B,YAAU;;;yGAAY,UAAQ;;;sDAA/C;UACT,KAAe;IAAf;;;;;;;;;;2EAAA,KAAe;;;;sDAAA;;GAChB;EAGD,AAAA,cAEC,4BAF0B,YAAoB;mCACtC;;;;;;;;;;;;;;4GAA0B,YAAU;;;sFAA3B;GACjB;EAGD,AAAA,mBAEC;mCADQ;;;;;;;;;;;sFAAe;GACvB;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IAlCD;;;;;uCAAA;;;;;;;;;;;;;;;;0FAAuD;;;;;;uCAAvD;;;;;;;;;;;;0FAAuD;;;;;;;;;;;;;;uCAAvD;;;;;;;;;;;;;;;0FAAuD;;;;;;;;;;;;;;uCAAvD;;;;;;;;;;;;;;;;;0FAAuD;;;;;;;;;KAAA;IACvD;qCAAA;;;;;;;;;;;wFAAuC;KAAA;;;;;;;;;;;;;;;;"
+}
