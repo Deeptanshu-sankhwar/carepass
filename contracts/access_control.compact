@@ -1,0 +1,31 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/* ----------------------------------------------------------
+   4) Consent Management Contract
+   - Patient grants/revokes access to an actor (doctor, hospital, lab)
+   - Support time-limited consent via expiry timestamp (Uint64)
+----------------------------------------------------------- */
+export ledger consent: Map<Address, Map<Address, Uint64>>; // patient -> actor -> expiry (unix ts)
+
+export circuit grantConsent(caller: Address, patient: Address, actor: Address, expiryTs: Uint64): [] {
+    // Only patient can grant consent on their record (caller must be patient)
+    // In this minimal example, caller must equal patient to grant
+    if (caller == patient) {
+        consent[patient][actor] = expiryTs;
+    }
+}
+
+export circuit revokeConsent(caller: Address, patient: Address, actor: Address): [] {
+    // Only patient can revoke
+    if (caller == patient) {
+        consent[patient][actor] = Uint64::zero();
+    }
+}
+
+// Helper read circuit to check if access is currently allowed (returns Bool)
+export circuit checkConsent(caller: Address, patient: Address, actor: Address, nowTs: Uint64): Bool {
+    let exp = consent[patient][actor];
+    return exp > nowTs;
+}

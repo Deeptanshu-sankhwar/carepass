@@ -1,0 +1,23 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/* ----------------------------------------------------------
+   10) Selective Disclosure Contract (ZK-proof hooks)
+   - Minimal verifyProof circuit: placeholder that accepts a proof and expected commitment
+   - Replace internal check with Midnight's ZKVerify primitive when wiring to real proofs
+----------------------------------------------------------- */
+export circuit verifyProof(caller: Address, proof: Bytes<256>, expectedCommitment: Bytes<32>): Bool {
+    // Placeholder:
+    // In a real Midnight flow you will call into the ZK verifier to verify that the proof
+    // attests to a property (e.g., "This encrypted record contains a valid prescription for patient X")
+    // without revealing underlying data.
+    //
+    // For hackathon/dev, you can set up a simple rule: if proof[0] != 0 then true (stub).
+    // Replace with actual zkVerify in production.
+    if (proof[0] != 0u8) {
+        return true;
+    } else {
+        return false;
+    }
+}

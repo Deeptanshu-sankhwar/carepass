@@ -1,0 +1,20 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/* ----------------------------------------------------------
+   2) Doctor Identity & License Contract
+   - Doctors register with a license commitment (signed off-chain by authority).
+----------------------------------------------------------- */
+export ledger doctors: Map<Address, Bytes<32>>; // license or identity commitment
+
+// Only an admin would normally register a doctor; for hackathon simplicity,
+// make registerDoctor callable by the doctor with a signed license proof (off-chain).
+export circuit registerDoctor(caller: Address, licenseCommitment: Bytes<32>): [] {
+    doctors[caller] = licenseCommitment;
+}
+
+export circuit revokeDoctor(caller: Address): [] {
+    // simple revoke: doctor clears their entry (in production, admin should revoke)
+    doctors[caller] = Bytes<32>::zero();
+}

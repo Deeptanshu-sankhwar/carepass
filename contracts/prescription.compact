@@ -1,0 +1,20 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/* ----------------------------------------------------------
+   5) Prescription Contract
+   - Store prescription commitments on-chain (hashes), tie to patient + issuer
+   - Non-transferable record concept: only linked to patient
+----------------------------------------------------------- */
+export ledger prescriptionCommitments: Map<Bytes<32>, (Address, Address, Uint64)>;
+// key = prescriptionId (commitment), value = (patient, issuer, issuedAt)
+
+export circuit storePrescription(caller: Address, prescriptionId: Bytes<32>, patient: Address, issuedAt: Uint64): [] {
+    // Only a registered doctor or institution can store (simplified check)
+    let isDoctor = doctors[caller] != Bytes<32>::zero();
+    let isInstitution = institutions[caller] != Bytes<32>::zero();
+    if (isDoctor || isInstitution) {
+        prescriptionCommitments[prescriptionId] = (patient, caller, issuedAt);
+    }
+}

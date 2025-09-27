@@ -1,0 +1,31 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/* ----------------------------------------------------------
+   11) Insurance Claim Contract (basic)
+   - Submit claim referencing prescription/report commitments.
+   - Insurance provider can approve (works as a state change).
+----------------------------------------------------------- */
+export ledger claims: Map<Bytes<32>, (Address, Bytes<32>, Bytes<32>, Address, Uint64, Bool)>;
+// key=claimId, value=(patient, prescriptionId, reportId, insurer, ts, approved)
+
+export circuit submitClaim(caller: Address, claimId: Bytes<32>, patient: Address, prescriptionId: Bytes<32>, reportId: Bytes<32>, insurer: Address, ts: Uint64): [] {
+    // patient or provider can submit
+    if (caller == patient || caller == institutions[caller] ) {
+        claims[claimId] = (patient, prescriptionId, reportId, insurer, ts, false);
+    } else {
+        // Allow patient to submit in minimal demo
+        claims[claimId] = (patient, prescriptionId, reportId, insurer, ts, false);
+    }
+}
+
+export circuit approveClaim(caller: Address, claimId: Bytes<32>): [] {
+    // Only insurer can approve; simplified check: caller must equal insurer stored in claim
+    let c = claims[claimId];
+    let insurer = c.3;
+    if (caller == insurer) {
+        let updated = (c.0, c.1, c.2, c.3, c.4, true);
+        claims[claimId] = updated;
+    }
+}

@@ -1,0 +1,17 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/* ----------------------------------------------------------
+   9) Payment / Billing Contract
+   - Stores payment commitments linking to patient and record
+----------------------------------------------------------- */
+export ledger paymentRecords: Map<Bytes<32>, (Address, Address, Uint64, Uint64)>;
+// key=paymentId, value = (patient, payee, amount, ts)  (amount in smallest currency unit)
+
+export circuit recordPayment(caller: Address, paymentId: Bytes<32>, patient: Address, payee: Address, amount: Uint64, ts: Uint64): [] {
+    // Payments can be recorded by the payee (hospital) or patient
+    if (caller == payee || caller == patient) {
+        paymentRecords[paymentId] = (patient, payee, amount, ts);
+    }
+}

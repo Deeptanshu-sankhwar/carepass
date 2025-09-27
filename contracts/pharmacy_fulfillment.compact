@@ -1,0 +1,21 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/* ----------------------------------------------------------
+   13) Pharmacy Fulfillment Contract
+   - Pharmacy verifies prescription commitment, logs fulfillment and optionally consumes prescription status
+----------------------------------------------------------- */
+export ledger fulfillmentRecords: Map<Bytes<32>, (Bytes<32>, Address, Address, Uint64)>;
+// key=fulfillmentId -> (prescriptionId, pharmacy, patient, ts)
+
+export circuit fulfillPrescription(caller: Address, fulfillmentId: Bytes<32>, prescriptionId: Bytes<32>, patient: Address, ts: Uint64): [] {
+    // Only registered pharmacy/institution can fulfill
+    if (institutions[caller] != Bytes<32>::zero()) {
+        fulfillmentRecords[fulfillmentId] = (prescriptionId, caller, patient, ts);
+        // Optionally append to history
+        let len = historyLength[patient];
+        historyEntry[patient][len] = prescriptionId;
+        historyLength[patient] = len + 1u64;
+    }
+}
