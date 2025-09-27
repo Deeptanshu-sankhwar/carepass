@@ -1,0 +1,19 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/* ----------------------------------------------------------
+   8) Access Log Contract
+   - Immutable log entries: who accessed which record at what time (stores commitments)
+   - Store a logEntryId -> (patient, actor, recordId, ts, purposeHash)
+----------------------------------------------------------- */
+export ledger accessLogLength: Uint64;
+export ledger accessLog: Map<Uint64, (Address, Address, Bytes<32>, Uint64, Bytes<32>)>;
+// entry: index -> (patient, actor, recordId, timestamp, purposeCommitment)
+
+export circuit logAccess(caller: Address, patient: Address, recordId: Bytes<32>, ts: Uint64, purposeCommitment: Bytes<32>): [] {
+    // actor logs that they accessed record for patient (caller is the actor)
+    let idx = accessLogLength;
+    accessLog[idx] = (patient, caller, recordId, ts, purposeCommitment);
+    accessLogLength = idx + 1u64;
+}

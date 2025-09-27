@@ -1,0 +1,19 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/* ----------------------------------------------------------
+   6) Report Contract
+   - Store diagnostic report commitments
+----------------------------------------------------------- */
+export ledger reportCommitments: Map<Bytes<32>, (Address, Address, Uint64)>;
+// key = reportId, value = (patient, issuer, issuedAt)
+
+export circuit storeReport(caller: Address, reportId: Bytes<32>, patient: Address, issuedAt: Uint64): [] {
+    // Only a registered lab or institution or doctor can store a report
+    let isLab = institutions[caller] != Bytes<32>::zero(); // assume institutions include labs
+    let isDoctor = doctors[caller] != Bytes<32>::zero();
+    if (isLab || isDoctor) {
+        reportCommitments[reportId] = (patient, caller, issuedAt);
+    }
+}

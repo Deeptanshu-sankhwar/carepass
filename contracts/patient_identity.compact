@@ -1,0 +1,33 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/*
+  Minimal Privacy-First Health Records smart contracts for Midnight demo.
+  - All circuits accept caller: Address to represent transaction sender (explicit).
+  - Commitments (hashes) are stored on-chain (Bytes<32>).
+  - Actual PHI/files are stored off-chain and encrypted; the on-chain data are commitments and access controls.
+  - Selective disclosure / ZK verification places are marked with placeholders for you to wire into Midnight ZK steps.
+*/
+
+/* ----------------------------------------------------------
+   1) Patient Identity Contract
+   - Register a patient, set their public DID/address.
+   - Simple: patient registers themselves (caller == patient).
+----------------------------------------------------------- */
+export ledger patients: Map<Address, Bytes<32>>; // metadata commitment (could be DID doc hash)
+
+export circuit registerPatient(caller: Address, metadataCommitment: Bytes<32>): [] {
+    // require that a patient isn't already registered
+    if (patients[caller] == Bytes<32>::zero()) {
+        patients[caller] = metadataCommitment;
+    } else {
+        // Already registered — overwrite not allowed in this minimal demo
+        // In practice you may allow updates via explicit updatePatient circuit
+    }
+}
+
+export circuit updatePatientMetadata(caller: Address, metadataCommitment: Bytes<32>): [] {
+    // patient can update their metadata commitment
+    patients[caller] = metadataCommitment;
+}

@@ -1,0 +1,25 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/* ----------------------------------------------------------
+   7) Medical History Contract
+   - Append pointers (IDs) to a patient's history (ordered)
+   - Minimal: store a list length and mapping index->recordId
+----------------------------------------------------------- */
+export ledger historyLength: Map<Address, Uint64>;
+export ledger historyEntry: Map<Address, Map<Uint64, Bytes<32>>>;
+// historyEntry[patient][i] = recordId (commitment id for prescription/report/payment)
+
+export circuit appendHistory(caller: Address, patient: Address, recordId: Bytes<32>): [] {
+    // Only patient or authorized institution can append (simplified)
+    // For this demo, allow caller if caller == patient or caller is institution/doctor
+    let isPatient = caller == patient;
+    let isDoctor = doctors[caller] != Bytes<32>::zero();
+    let isInst = institutions[caller] != Bytes<32>::zero();
+    if (isPatient || isDoctor || isInst) {
+        let len = historyLength[patient];
+        historyEntry[patient][len] = recordId;
+        historyLength[patient] = len + 1u64;
+    }
+}

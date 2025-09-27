@@ -1,0 +1,20 @@
+{
+  "name": "carepass",
+  "version": "1.0.0",
+  "description": "HealthRecord Pass on Midnight, non-transferable, privacy-preserving “record NFTs” for clinical + mental-health docs. On-chain commitments, ZK proofs for issuer/date/adherence, and one-click selective disclosure to hospitals/therapists.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Deeptanshu-sankhwar/carepass.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Deeptanshu-sankhwar/carepass/issues"
+  },
+  "homepage": "https://github.com/Deeptanshu-sankhwar/carepass#readme"
+}

@@ -1,0 +1,22 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/* ----------------------------------------------------------
+   12) Dispute Resolution Contract
+   - File a dispute and allow a simple arbitration (admin/arbiter required)
+----------------------------------------------------------- */
+export ledger disputes: Map<Bytes<32>, (Address, Address, Bytes<32>, Uint64, Bytes<32>, Bool)>;
+// key=disputeId -> (complainant, respondent, recordId, ts, resolutionHash, resolved)
+
+export circuit fileDispute(caller: Address, disputeId: Bytes<32>, respondent: Address, recordId: Bytes<32>, ts: Uint64, complaintHash: Bytes<32>): [] {
+    disputes[disputeId] = (caller, respondent, recordId, ts, complaintHash, false);
+}
+
+export circuit resolveDispute(caller: Address, disputeId: Bytes<32>, resolutionHash: Bytes<32>): [] {
+    // In a real system, only an arbiter/admin can resolve. For demo, allow caller if caller is an institution
+    if (institutions[caller] != Bytes<32>::zero()) {
+        let d = disputes[disputeId];
+        disputes[disputeId] = (d.0, d.1, d.2, d.3, resolutionHash, true);
+    }
+}

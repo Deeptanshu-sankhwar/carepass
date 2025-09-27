@@ -1,0 +1,17 @@
+pragma language_version >= 0.16 && <= 0.17;
+
+import CompactStandardLibrary;
+
+/* ----------------------------------------------------------
+   3) Hospital / Lab Registry Contract
+   - Onboard hospitals & labs (institutional credentials)
+----------------------------------------------------------- */
+export ledger institutions: Map<Address, Bytes<32>>; // institution commitment (e.g., license)
+
+export circuit registerInstitution(caller: Address, institutionCommitment: Bytes<32>): [] {
+    institutions[caller] = institutionCommitment;
+}
+
+export circuit revokeInstitution(caller: Address): [] {
+    institutions[caller] = Bytes<32>::zero();
+}
